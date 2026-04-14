@@ -1,4 +1,6 @@
 import User from "../models/User.js";
+import Follower from "../models/Follower.js";
+import Following from "../models/Following.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -33,22 +35,24 @@ export const registerUser = async (userData) => {
 
     console.log(`👤 New user created: ${user.handle}`);
 
-    return {
+     return {
       _id: user._id,
       name: user.name,
       handle: user.handle,
       email: user.email,
       avatar: user.avatar,
       bio: user.bio,
-      followers: [],
-      following: [],
+      followers: 0,
+      following: 0,
       likedPosts: [],
       token: generateToken(user._id),
     };
   } catch (error) {
     if (error.code === 11000) {
       const field = Object.keys(error.keyPattern)[0];
-      throw new Error(`${field.charAt(0).toUpperCase() + field.slice(1)} is already taken`);
+      throw new Error(
+        `${field.charAt(0).toUpperCase() + field.slice(1)} is already taken`,
+      );
     }
     throw error;
   }
@@ -56,8 +60,8 @@ export const registerUser = async (userData) => {
 
 export const loginUser = async (identifier, password) => {
   // Find user by email OR handle
-  const user = await User.findOne({ 
-    $or: [{ email: identifier }, { handle: identifier }] 
+  const user = await User.findOne({
+    $or: [{ email: identifier }, { handle: identifier }],
   });
 
   if (user && (await bcrypt.compare(password, user.password))) {
@@ -79,7 +83,9 @@ export const loginUser = async (identifier, password) => {
 };
 
 export const updateUserProfile = async (userId, updateData) => {
-  const user = await User.findByIdAndUpdate(userId, updateData, { new: true }).select("-password");
+  const user = await User.findByIdAndUpdate(userId, updateData, {
+    new: true,
+  }).select("-password");
   if (!user) {
     throw new Error("User not found");
   }
@@ -100,20 +106,47 @@ export const toggleFollowUser = async (targetUserId, currentUserId) => {
     throw new Error("User not found");
   }
 
-  const isFollowing = currentUser.following.includes(targetUserId);
+  // Check if already following using the Following model
+  const existingFollow = await Following.findOne({
+    userId: currentUserId,
+    followingId: targetUserId,
+  });
 
-  if (isFollowing) {
+  if (existingFollow) {
     // Unfollow
-    currentUser.following.pull(targetUserId);
-    targetUser.followers.pull(currentUserId);
+    await Following.deleteOne({ _id: existingFollow._id });
+    await Follower.deleteOne({ userId: targetUserId, followerId: currentUserId });
+
+    // Decrement counts
+    currentUser.following = Math.max(0, currentUser.following - 1);
+    targetUser.followers = Math.max(0, targetUser.followers - 1);
   } else {
     // Follow
-    currentUser.following.push(targetUserId);
-    targetUser.followers.push(currentUserId);
+    await Following.create({ userId: currentUserId, followingId: targetUserId });
+    await Follower.create({ userId: targetUserId, followerId: currentUserId });
+
+    // Increment counts
+    currentUser.following += 1;
+    targetUser.followers += 1;
   }
 
   await currentUser.save();
   await targetUser.save();
 
-  return isFollowing ? "Unfollowed successfully" : "Followed successfully";
+  return existingFollow ? "Unfollowed successfully" : "Followed successfully";
+};
+
+export const getFollowers = async (userId) => {
+  const followers = await Follower.find({ userId }).populate("followerId", "name handle avatar bio");
+  return followers.map(f => f.followerId);
+};
+
+export const getFollowing = async (userId) => {
+  const following = await Following.find({ userId }).populate("followingId", "name handle avatar bio");
+  return following.map(f => f.followingId);
+};
+
+export const checkIsFollowing = async (userId, targetId) => {
+  const follow = await Following.findOne({ userId, followingId: targetId });
+  return !!follow;
 };

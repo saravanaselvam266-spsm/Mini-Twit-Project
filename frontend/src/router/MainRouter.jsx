@@ -3,7 +3,6 @@ import SignIn from "../components/SignIn";
 import MainLayout from "../layout/MainLayout";
 import Home from "../pages/Home";
 import Explore from "../pages/Explore";
-import Notification from "../pages/Notification";
 import Profile from "../pages/Profile";
 import Edit from "../pages/EditModel";
 import Posts from "../components/Posts";

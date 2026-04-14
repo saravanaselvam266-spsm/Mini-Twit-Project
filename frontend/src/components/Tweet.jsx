@@ -48,7 +48,7 @@ const Tweet = ({ post }) => {
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-gray-900">{post.userName}</h3>
-              <span className="text-gray-500 text-sm">{post.userHandle}</span>
+              <span className="text-gray-500 text-sm">@{post.userHandle}</span>
               <span className="text-gray-400 text-sm">· {post.timestamp}</span>
             </div>
             

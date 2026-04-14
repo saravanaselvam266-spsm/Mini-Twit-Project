@@ -18,9 +18,9 @@ function Profile() {
         <div className="flex justify-between items-start">
           <div>
             <img
-              src={currentUser?.avatar || ProfileImg}
+              src={currentUser?.avatar && !currentUser.avatar.startsWith("blob:") ? currentUser.avatar : `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.name || "User")}&background=random&color=fff&bold=true`}
               alt="Profile"
-              className="w-32 h-32 rounded-full border-4 border-white absolute -top-16"
+              className="w-32 h-32 rounded-full border-4 border-white object-cover absolute -top-16 bg-white"
             />
           </div>
 
@@ -44,10 +44,10 @@ function Profile() {
         </p>
         <div className="flex gap-4 mt-3 text-sm text-gray-500">
           <Link to="/follow/followers" className="hover:underline cursor-pointer">
-            <strong className="text-black">{currentUser?.followers?.length || 0}</strong> Followers
+            <strong className="text-black">{currentUser?.followers || 0}</strong> Followers
           </Link>
           <Link to="/follow/following" className="hover:underline cursor-pointer">
-            <strong className="text-black">{currentUser?.following?.length || 0}</strong> Following
+            <strong className="text-black">{currentUser?.following || 0}</strong> Following
           </Link>
         </div>
         

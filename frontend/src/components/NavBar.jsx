@@ -48,7 +48,7 @@ function NavBar() {
           <div className="flex items-center gap-[10px] hover:bg-gray-50 p-2 rounded-full transition-colors pr-4">
             <div className="relative">
               <img 
-                src={currentUser?.avatar || dp} 
+                src={currentUser?.avatar && !currentUser.avatar.startsWith("blob:") ? currentUser.avatar : `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.name || "User")}&background=random&color=fff&bold=true`} 
                 alt="Profile" 
                 className="w-11 h-11 rounded-full object-cover border border-gray-200" 
               />
@@ -56,7 +56,7 @@ function NavBar() {
             </div>
             <div className="leading-[18px] hidden md:block">
               <h1 className="font-bold text-sm text-gray-900">{currentUser?.name || "Saravana.S"}</h1>
-              <h1 className="text-xs text-gray-500">{currentUser?.handle || "saravana@gmail.com"}</h1>
+              <h1 className="text-xs text-gray-500">@{currentUser?.handle || "saravana@gmail.com"}</h1>
             </div>
           </div>
         </Link>
