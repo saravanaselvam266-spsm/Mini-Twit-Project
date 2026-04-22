@@ -26,7 +26,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const transformPost = (post) => {
-    if (!post) return null; // 🔥 safety
+    if (!post) return null; // safety
 
     return {
       id: post._id,
@@ -45,7 +45,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const transformUser = (user) => {
-    if (!user) return null; // 🔥 safety
+    if (!user) return null; // safety
 
     const userId = user._id || user.id;
 
@@ -78,14 +78,14 @@ export const AppProvider = ({ children }) => {
           api.get(`/users/${currentUser.id}/following`),
         ]);
 
-        // 🔥 FIX 1: Remove null users
+        // FIX 1: Remove null users
         const fIds = (followsRes.data || [])
           .filter((u) => u && u._id)
           .map((u) => u._id);
 
         setFollowingIds(fIds);
 
-        // 🔥 FIX 2: Safe posts
+        // FIX 2: Safe posts
         const safePosts = (postsRes.data || [])
           .filter((p) => p !== null)
           .map(transformPost)
@@ -93,7 +93,7 @@ export const AppProvider = ({ children }) => {
 
         setPosts(safePosts);
 
-        // 🔥 FIX 3: Safe users
+        // FIX 3: Safe users
         const safeUsers = (usersRes.data || [])
           .filter((u) => u !== null)
           .map((u) => {
